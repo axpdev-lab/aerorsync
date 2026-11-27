@@ -1,11 +1,16 @@
+<p align="center">
+  <img src="docs/img/banner.jpg" alt="aerorsync: native rsync protocol 31, written in Rust" width="100%" />
+</p>
+
 # aerorsync
 
 [![Crates.io](https://img.shields.io/crates/v/aerorsync)](https://crates.io/crates/aerorsync)
-[![License: MPL-2.0 OR GPL-3.0-or-later](https://img.shields.io/crates/l/aerorsync)](#licensing)
+[![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE-MPL-2.0)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE-GPL-3.0)
 
 Native Rust implementation of the rsync wire protocol 31.
 
-## Status — reserved namespace
+## Status: reserved namespace
 
 This crate is currently a **reserved placeholder**. The `0.0.x` series
 secures the `aerorsync` name on crates.io while the implementation
@@ -43,9 +48,9 @@ is claimed.
 
 ## Sibling crates in the Aero family
 
-- [`aerovault`](https://github.com/axpdev-lab/aerovault) — encrypted
+- [`aerovault`](https://github.com/axpdev-lab/aerovault): encrypted
   vault format (AES-256-GCM-SIV / Argon2id / AES-KW / HMAC-SHA512)
 
 ## Contact
 
-AXP Development Lab — dev@axpdev.it
+AXP Development Lab, dev@axpdev.it
