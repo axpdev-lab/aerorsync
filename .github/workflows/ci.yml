@@ -1,0 +1,154 @@
+name: CI
+
+# Test suite on Linux, Windows and macOS, plus an MSRV job. Modeled on
+# axpdev-lab/aerovault ci.yml. The Docker lanes of the module (ci_lane3
+# against stock rsync 3.2.7, and the #[ignore]d real lane) are decision D-E1:
+# they need the capture harness (compose file, Dockerfile, ssh keys) which the
+# emitter does not ship yet, tracked as an emitter gap.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.97.1
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install Linux system deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/azure-cli* /etc/apt/sources.list.d/google-chrome*
+          sudo apt-get update
+          # `acl-sys` declares `#[link(name = "acl")]` on Linux: the test
+          # binary does not link without the development symlink.
+          sudo apt-get install -y --no-install-recommends \
+            libacl1-dev \
+            libssl-dev \
+            pkg-config
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings -A dead_code
+
+      - name: Test
+        run: cargo test --workspace
+
+  # Release gates (owner decision D-AUDIT): both are blocking. `cargo audit`
+  # scans Cargo.lock against the RustSec advisory database; `cargo deny`
+  # enforces advisories, licenses, bans and sources from deny.toml. Neither
+  # compiles the crate, so they need no system deps and no target cache.
+  audit:
+    name: cargo audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.97.1
+
+      # The tool is cached by month, the same pattern as AeroFTP
+      # checks.yml: `cargo install cargo-audit --locked` from source cost
+      # about three minutes per run, and a post-job save would lose the
+      # binary exactly when a real advisory makes the audit fail. Restore
+      # and save are split so the binary outlives a red audit.
+      - name: Month stamp for the cargo-audit cache key
+        id: audit-key
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the cargo-audit binary
+        id: cargo-audit-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-${{ runner.os }}-${{ steps.audit-key.outputs.month }}
+
+      - name: Install cargo-audit
+        if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --locked
+
+      - name: Save the cargo-audit binary
+        if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: ${{ steps.cargo-audit-cache.outputs.cache-primary-key }}
+
+      - name: Rust dependency audit (cargo audit)
+        # Audits the committed Cargo.lock against RustSec. `--deny warnings`
+        # keeps yanked, unsound and unmaintained findings red instead of
+        # printed-and-green.
+        run: cargo audit --deny warnings
+
+  deny:
+    name: cargo deny
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+
+      - name: cargo deny
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          command: check
+
+  msrv:
+    name: Test Rust ${{ matrix.toolchain }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ["1.93"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: ${{ matrix.toolchain }}
+
+      - name: Install Linux system deps
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/azure-cli* /etc/apt/sources.list.d/google-chrome*
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libacl1-dev \
+            libssl-dev \
+            pkg-config
+
+      - name: Test
+        run: cargo test --workspace

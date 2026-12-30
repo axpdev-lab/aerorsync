@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" font-family="monospace" font-size="12">
+<rect width="880" height="420" fill="white"/>
+<text x="20" y="24" font-size="15" font-weight="bold">aerorsync crate architecture</text>
+<rect x="20" y="50" width="200" height="330" rx="8" fill="#eef4ff" stroke="#3366cc" stroke-width="2"/>
+<text x="120" y="70" text-anchor="middle" font-weight="bold">application adapter</text>
+<text x="120" y="95" text-anchor="middle" font-size="10">(AeroFTP SftpProvider,</text>
+<text x="120" y="108" text-anchor="middle" font-size="10"> bench pilot, tests)</text>
+<rect x="260" y="50" width="600" height="330" rx="8" fill="#f4fff0" stroke="#339933" stroke-width="2"/>
+<text x="560" y="70" text-anchor="middle" font-weight="bold">aerorsync crate (protocol 31)</text>
+<rect x="280" y="90" width="270" height="60" rx="6" fill="white" stroke="#666"/>
+<text x="415" y="112" text-anchor="middle" font-weight="bold">transport layer</text>
+<text x="415" y="128" text-anchor="middle" font-size="10">transport.rs trait · russh_session_transport</text>
+<text x="415" y="141" text-anchor="middle" font-size="10">ssh_transport · ssh2 · local_transport · mock</text>
+<rect x="580" y="90" width="260" height="60" rx="6" fill="white" stroke="#666"/>
+<text x="710" y="112" text-anchor="middle" font-weight="bold">session / wire</text>
+<text x="710" y="128" text-anchor="middle" font-size="10">session_state · real_wire · frame_io</text>
+<text x="710" y="141" text-anchor="middle" font-size="10">remote_command · shell_escape</text>
+<rect x="280" y="170" width="270" height="60" rx="6" fill="white" stroke="#666"/>
+<text x="415" y="192" text-anchor="middle" font-weight="bold">delta engine</text>
+<text x="415" y="208" text-anchor="middle" font-size="10">delta_engine (rolling + strong)</text>
+<text x="415" y="221" text-anchor="middle" font-size="10">delta_transport_impl · engine_adapter</text>
+<rect x="580" y="170" width="260" height="60" rx="6" fill="white" stroke="#666"/>
+<text x="710" y="192" text-anchor="middle" font-weight="bold">drivers</text>
+<text x="710" y="208" text-anchor="middle" font-size="10">native_driver · tree_driver</text>
+<text x="710" y="221" text-anchor="middle" font-size="10">engine_protocol_types · events · progress</text>
+<rect x="280" y="250" width="270" height="60" rx="6" fill="white" stroke="#666"/>
+<text x="415" y="272" text-anchor="middle" font-weight="bold">filesystem metadata</text>
+<text x="415" y="288" text-anchor="middle" font-size="10">acl_fs · xattr_fs · types</text>
+<text x="415" y="301" text-anchor="middle" font-size="10">fallback_policy · streaming_writer</text>
+<rect x="580" y="250" width="260" height="60" rx="6" fill="white" stroke="#666"/>
+<text x="710" y="272" text-anchor="middle" font-weight="bold">evidence &amp; tests</text>
+<text x="710" y="288" text-anchor="middle" font-size="10">capture/ (frozen transcripts)</text>
+<text x="710" y="301" text-anchor="middle" font-size="10">fixtures · live_tests · mock · tests</text>
+<line x1="220" y1="215" x2="278" y2="215" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<text x="249" y="205" text-anchor="middle" font-size="10">public API</text>
+<text x="560" y="345" text-anchor="middle" font-size="10" fill="#555">SSH exec channel carries the rsync --server protocol; the crate never shells out to rsync</text>
+</svg>

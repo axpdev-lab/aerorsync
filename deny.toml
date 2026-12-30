@@ -1,0 +1,55 @@
+# cargo-deny configuration for the aerorsync workspace.
+#
+# Release gate (owner decision D-AUDIT): `cargo deny check` runs on every CI
+# push and pull request and blocks tag and publish. Every exception below
+# carries its reason inline; an exception without a reason does not belong
+# here.
+
+[advisories]
+# A vulnerability always fails the check, there is no key for it. Unsound and
+# unmaintained crates fail for the whole graph, not only for direct
+# dependencies, the same posture as `.cargo/audit.toml`.
+unsound = "all"
+unmaintained = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Single SPDX ids: a crate passes when its own expression is satisfied by this
+# list. It is the smallest set the Cargo.lock tree needs; anything new fails
+# the check and forces a written decision.
+allow = [
+    "MPL-2.0",
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+# acl-sys is a thin binding over the system libacl, linked dynamically and on
+# Linux only, so the LGPL obligations stay with the system library. Allowed
+# for that crate alone.
+exceptions = [
+    { crate = "acl-sys", allow = ["LGPL-2.1"] },
+]
+confidence-threshold = 0.8
+
+[licenses.private]
+# The bench member is `publish = false` and carries no license field.
+ignore = true
+
+[bans]
+# Duplicate versions warn: the tree is allowed to carry two majors during a
+# transition, but a new duplicate should be a conscious decision, not silence.
+multiple-versions = "warn"
+wildcards = "warn"
+
+[sources]
+# crates.io only: no git dependencies, no private or foreign registries.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

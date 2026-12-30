@@ -1,0 +1,11 @@
+[package]
+name = "aerorsync-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+aerorsync.workspace = true
+tokio = { version = "1", features = ["full"] }
+serde_json = "1.0"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
