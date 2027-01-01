@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" font-family="monospace" font-size="11">
+<rect width="920" height="400" fill="white"/>
+<text x="20" y="24" font-size="15" font-weight="bold">session phases on one SSH channel (download shown; counts from the frozen corpus)</text>
+<rect x="20" y="60" width="880" height="300" rx="8" fill="#fafafa" stroke="#999"/>
+<line x1="60" y1="110" x2="860" y2="110" stroke="#3366cc" stroke-width="2"/>
+<text x="60" y="100" fill="#3366cc" font-weight="bold">client (generator/receiver)</text>
+<line x1="60" y1="300" x2="860" y2="300" stroke="#cc3333" stroke-width="2"/>
+<text x="60" y="290" fill="#cc3333" font-weight="bold">server (sender, rsync --server)</text>
+<rect x="90" y="120" width="150" height="34" rx="5" fill="#3366cc"/>
+<text x="165" y="142" text-anchor="middle" fill="white">handshake + compat</text>
+<rect x="270" y="120" width="170" height="34" rx="5" fill="#3366cc"/>
+<text x="355" y="142" text-anchor="middle" fill="white">file list: S segments</text>
+<rect x="470" y="120" width="150" height="34" rx="5" fill="#3366cc"/>
+<text x="545" y="142" text-anchor="middle" fill="white">phase 1: sum_head + sigs</text>
+<rect x="650" y="120" width="150" height="34" rx="5" fill="#3366cc"/>
+<text x="725" y="142" text-anchor="middle" fill="white">phase 2: tokens</text>
+<rect x="90" y="200" width="710" height="60" rx="5" fill="#fff8e0" stroke="#cc9900"/>
+<text x="445" y="225" text-anchor="middle" font-weight="bold">NDX_DONE markers: generator emits S+5 total</text>
+<text x="445" y="243" text-anchor="middle" font-size="10">one per exhausted dir_flist + phase markers; sender echoes S+3 (download) / S+4 (upload)</text>
+<rect x="90" y="280" width="200" height="34" rx="5" fill="#339933"/>
+<text x="190" y="302" text-anchor="middle" fill="white">stats + final NDX_DONE</text>
+<line x1="240" y1="137" x2="268" y2="137" stroke="#333" marker-end="url(#b)"/>
+<line x1="440" y1="137" x2="468" y2="137" stroke="#333" marker-end="url(#b)"/>
+<line x1="620" y1="137" x2="648" y2="137" stroke="#333" marker-end="url(#b)"/>
+<line x1="800" y1="137" x2="830" y2="190" stroke="#333" marker-end="url(#b)"/>
+<line x1="830" y1="190" x2="800" y2="297" stroke="#333" marker-end="url(#b)"/>
+<defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+<text x="460" y="375" text-anchor="middle" font-size="10" fill="#555">S = number of file-list segments (dir_flist entries); verified on 38 frozen captures</text>
+</svg>

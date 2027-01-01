@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+inheritance: true
+reviews:
+  path_filters:
+    - "!aerorsync/src/aerorsync/capture/artifacts_real/frozen/**"
+    - "!aerorsync/EMITTED.sha256"

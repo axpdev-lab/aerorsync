@@ -1,0 +1,15 @@
+# cargo-audit configuration for the aerorsync workspace.
+#
+# Companion to deny.toml: same release gate, same rule that every ignore
+# carries a written justification. Modelled on the AeroFTP audit.toml, but
+# only the entries that also apply to this crate's dependency tree are kept.
+
+[advisories]
+ignore = []
+
+# Same posture as the application: yanked crates, unsound findings and
+# unmaintained warnings that survive the ignore list above fail the job
+# instead of printing and exiting 0.
+[output]
+deny = ["unmaintained", "unsound", "yanked"]
+quiet = false

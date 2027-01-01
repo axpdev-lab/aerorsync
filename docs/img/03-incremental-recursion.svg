@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" font-family="monospace" font-size="11">
+<rect width="920" height="400" fill="white"/>
+<text x="20" y="24" font-size="15" font-weight="bold">incremental recursion: segments, sorted ndx and the NDX_DONE gate</text>
+<rect x="20" y="50" width="430" height="320" rx="8" fill="#f0f7ff" stroke="#3366cc"/>
+<text x="235" y="72" text-anchor="middle" font-weight="bold">file list arrives in segments</text>
+<rect x="40" y="90" width="120" height="46" rx="5" fill="white" stroke="#666"/>
+<text x="100" y="110" text-anchor="middle">initial list</text>
+<text x="100" y="126" text-anchor="middle" font-size="9">ndx_start = 1</text>
+<rect x="180" y="90" width="120" height="46" rx="5" fill="white" stroke="#666"/>
+<text x="240" y="110" text-anchor="middle">segment r/d1</text>
+<text x="240" y="126" text-anchor="middle" font-size="9">ndx_start = 8</text>
+<rect x="320" y="90" width="120" height="46" rx="5" fill="white" stroke="#666"/>
+<text x="380" y="110" text-anchor="middle">segment r/d2</text>
+<text x="380" y="126" text-anchor="middle" font-size="9">ndx_start = 11</text>
+<text x="235" y="165" text-anchor="middle" font-size="10">each segment sorted separately (f_name_cmp): files before dirs,</text>
+<text x="235" y="180" text-anchor="middle" font-size="10">wire ndx = ndx_start + sorted position; the hole ndx_start-1 is the parent dir</text>
+<rect x="470" y="50" width="430" height="150" rx="8" fill="#fff0f0" stroke="#cc3333"/>
+<text x="685" y="72" text-anchor="middle" font-weight="bold">why NDX_DONE matters (Q2)</text>
+<text x="490" y="98" font-size="10">sender lookahead counts pending file-list bytes;</text>
+<text x="490" y="114" font-size="10">file_old_total only grows when the sender sees</text>
+<text x="490" y="130" font-size="10">NDX_DONE (sender.c:240, flist.c:2089).</text>
+<text x="490" y="150" font-size="10" font-weight="bold">Without per-flist NDX_DONE the lookahead stalls at</text>
+<text x="490" y="166" font-size="10" font-weight="bold">MIN_FILECNT_LOOKAHEAD and the tree stops growing.</text>
+<text x="490" y="186" font-size="10">Generator emits one NDX_DONE per exhausted dir_flist</text>
+<text x="490" y="201" font-size="10">(check_for_finished_files, generator.c:2127-2220).</text>
+<rect x="470" y="220" width="430" height="150" rx="8" fill="#f4fff0" stroke="#339933"/>
+<text x="685" y="242" text-anchor="middle" font-weight="bold">requests use sorted ndx</text>
+<text x="490" y="268" font-size="10">generator requests ndx in SORTED order, e.g. p9-dl-inc:</text>
+<text x="490" y="286" font-size="10">ndx 11 = r/d2/f3 (wire position 12), ndx 12 = r/d2/sub</text>
+<text x="490" y="304" font-size="10">dir items only at the parent-dir hole (ndx_start-1)</text>
+<text x="490" y="322" font-size="10">or, without inc_recurse, at every dir ndx.</text>
+<text x="490" y="342" font-size="10">first_hlink_ndx stays a WIRE position (flist.c:782-794).</text>
+<text x="460" y="390" text-anchor="middle" font-size="10" fill="#555">verified on p9-dl-inc, p9-dl-noinc, p10-dl and p9big-dl-inc frozen captures</text>
+</svg>

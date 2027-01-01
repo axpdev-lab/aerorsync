@@ -1,0 +1,12 @@
+# Windows MSVC builds use the static CRT to match AeroFTP's release linkage.
+# CMake-based native dependencies (such as aws-lc-sys) default to the dynamic
+# MSVC runtime (/MD), which triggers LNK2038 RuntimeLibrary mismatches against
+# +crt-static (/MT) unless forced to MultiThreaded via CMP0091=NEW. On Linux
+# and macOS these MSVC variables are inert.
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[env]
+CMAKE_MSVC_RUNTIME_LIBRARY = "MultiThreaded"
+CMAKE_POLICY_DEFAULT_CMP0091 = "NEW"

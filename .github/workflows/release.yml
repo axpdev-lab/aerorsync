@@ -1,0 +1,58 @@
+name: Release
+
+# Library-only crate (decision D-D3): no binaries. From a v* tag to a GitHub
+# Release whose notes are extracted from CHANGELOG.md, modeled on
+# axpdev-lab/aerovault release.yml minus the build matrix.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build a release for (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Extract release notes from CHANGELOG
+        id: notes
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { capture=1; next }
+            capture && /^## \[/ { exit }
+            capture { print }
+          ' CHANGELOG.md > section.md
+          awk '
+            /^[[:space:]]*$/ { if (buf != "") { print buf; buf="" } print ""; next }
+            /^#/             { if (buf != "") { print buf; buf="" } print $0; next }
+            /^[-*] /         { if (buf != "") print buf; buf=$0; next }
+            { sub(/^[[:space:]]+/, ""); if (buf == "") buf=$0; else buf=buf " " $0 }
+            END { if (buf != "") print buf }
+          ' section.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "aerorsync $TAG." > release-notes.md
+          fi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: aerorsync ${{ github.event.inputs.tag || github.ref_name }}
+          body_path: release-notes.md
+          fail_on_unmatched_files: false
