@@ -189,15 +189,15 @@ Framing on the multiplexed channel is extra.
 
 ## Tests
 
-Measured on the crate emission of AeroFTP `94378efc1`, v4.3.1 (manifest
-`884ef7a91abc0899fd98796049e0662b842fdea1780d2f6d6fc47384d4c2ccb7`),
-2026-12-31, `cargo fmt --all -- --check`, `cargo clippy --workspace
+Measured on the crate emission of AeroFTP `293f91abe` (manifest
+`9f3cbef4ca8a6ab4655486c798f170e374767fc0838b4d67320f1900315ddec9`),
+2027-01-01, `cargo fmt --all -- --check`, `cargo clippy --workspace
 --all-targets -- -D warnings -A dead_code` and `cargo test --workspace` on
 Linux, all green:
 
 | Suite | Passed | Failed | Ignored |
 | --- | --- | --- | --- |
-| `aerorsync` lib | 1062 | 0 | 16 |
+| `aerorsync` lib | 1080 | 0 | 16 |
 | `aerorsync-bench` | 0 | 0 | 0 |
 | doc-tests | 1 | 0 | 0 |
 

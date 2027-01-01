@@ -23,4 +23,21 @@ rsync wire protocol 31, client side, over an SSH channel.
 - Frozen wire-transcript oracle tests captured from real rsync sessions, so
   the protocol implementation is checked byte for byte against the reference
   implementation without copying its source code.
-- SSH transport over `russh` and `ssh2`, with caller-pinned host keys.
+- SSH transport over `russh` and `ssh2`, with caller-pinned host keys and
+  `SshTransportConfig::connect_timeout_ms` bounding connect/handshake (`0`
+  disables the explicit connect timeout on both legs).
+
+### Security and behavior notes
+
+- On Unix, atomic download temporaries (`write_atomic_chunked`,
+  `StreamingAtomicWriter::new`, and `StreamingAtomicWriter::create_exclusive_in`)
+  are created and reused with mode `0o600`. When `mode` / `preserve_mode` is
+  `None`, the published file intentionally keeps mode `0o600` on Unix rather
+  than querying or mutating the process-wide `umask`; callers that want group
+  or world read bits pass an explicit mode.
+- `RusshRawStream::write_piece` buffers up to `EARLY_BYTES` (16 MiB, twice the
+  8 MiB channel window) of unread server output while waiting for write room,
+  then stops polling `incoming` so `russh` applies SSH receive-window
+  backpressure instead of erroring. Known limit: past 16 MiB of unread output,
+  a channel `Close` is not observed until the write gets room, the connection
+  ends, or the caller cancels.

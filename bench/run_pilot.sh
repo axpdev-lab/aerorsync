@@ -92,7 +92,6 @@ echo "[pilot] fixture up on port $PORT, results in $RESULTS"
 # --- environment capture ---------------------------------------------------
 {
     echo "date_utc: $(date -u +%FT%TZ)"
-    echo "host: $(hostname)"
     echo "kernel: $(uname -srmo)"
     echo "cpu: $(lscpu | awk -F: '/Model name/{gsub(/^ +/,"",$2); print $2}')"
     echo "nproc: $(nproc)"
